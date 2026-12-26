@@ -1,4 +1,4 @@
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.net.URI
 
 fun properties(key: String) = project.findProperty(key).toString()
@@ -69,9 +69,6 @@ tasks {
             sourceCompatibility = it
             targetCompatibility = it
         }
-        withType<KotlinCompile> {
-            kotlinOptions.jvmTarget = it
-        }
     }
 
     wrapper {
@@ -129,17 +126,16 @@ tasks {
     }
 }
 
-tasks.withType<Jar>() {
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    configurations["runtimeClasspath"].forEach { file: File ->
-        from(zipTree(file.absoluteFile))
+// Runtime dependencies are bundled by the Gradle IntelliJ Plugin into the plugin lib/
+// directory (see the prepareSandbox task). Unpacking runtimeClasspath into this jar
+// would duplicate every third-party class inside the plugin jar, and the Plugin Verifier
+// then reports the optional/unused classes of those libraries (ehcache, memcached,
+// Conscrypt, Brotli, multi-release Jackson classes) as plugin compatibility problems.
+
+kotlin {
+    // Kotlin Gradle Plugin 2.x removed the `kotlinOptions` DSL: jvmTarget is now set
+    // through the compilerOptions DSL. Keep it in sync with the `javaVersion` property.
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_11)
     }
-}
-val compileKotlin: KotlinCompile by tasks
-compileKotlin.kotlinOptions {
-    jvmTarget = properties("javaVersion").toString()
-}
-val compileTestKotlin: KotlinCompile by tasks
-compileTestKotlin.kotlinOptions {
-    jvmTarget = properties("javaVersion").toString()
 }
