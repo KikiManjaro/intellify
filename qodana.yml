@@ -2,5 +2,10 @@
 # https://www.jetbrains.com/help/qodana/qodana-yaml.html
 
 version: 1.0
+# Community JVM linter: no Qodana Cloud token required. Without an explicit
+# linter/image the action auto-detects JavaScript in this repository and pulls
+# jetbrains/qodana-js, which requires QODANA_TOKEN (not configured here).
+linter: jetbrains/qodana-jvm-community:2026.2
+projectJDK: "17"
 profile:
   name: qodana.recommended
